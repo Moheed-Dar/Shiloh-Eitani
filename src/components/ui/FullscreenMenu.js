@@ -23,7 +23,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const DEFAULT_NAV_LINKS = [
   { label: "Home", href: "/", icon: Home },
   { label: "About", href: "/about", icon: User },
-  // { label: "Testimonials", href: "/testimonials", icon: Building2 },
+  { label: "Testimonials", href: "/testimonials", icon: Building2 },
   { label: "Blogs", href: "/blogs", icon: BookOpen },
 ];
 
@@ -203,8 +203,8 @@ export default function FullscreenMenu({ isOpen, onClose }) {
             {/* Left: Hero Preview Image */}
             <div className="relative h-44 lg:h-auto lg:min-h-70">
               <Image
-                src="/banner/banner2.jpg"
-                alt="Christopher Ryan Properties Preview"
+                src="/banner/ban3.jpg"
+                alt="Shiloh Eitani Properties Preview"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                 sizes="(max-width: 1024px) 128px, 160px"
@@ -216,10 +216,10 @@ export default function FullscreenMenu({ isOpen, onClose }) {
                 <div className="relative w-24 h-8 flex items-center justify-center">
                   <div className="relative z-10 mt-10 w-50 h-20">
                     <Image
-                      src="/images/logo12.png"
-                      alt="Christopher Ryan"
+                      src="/images/navbarlogo1.png"
+                      alt="Shiloh Eitani"
                       fill
-                      className="object-contain"
+                      className="object-contain invert brightness-0"
                       sizes="80px"
                     />
                   </div>
@@ -228,7 +228,7 @@ export default function FullscreenMenu({ isOpen, onClose }) {
 
               <div className="absolute bottom-3 left-3">
                 <h2 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
-                  Christopher Ryan
+                  Shiloh Eitani
                 </h2>
               </div>
             </div>
@@ -278,12 +278,12 @@ export default function FullscreenMenu({ isOpen, onClose }) {
           {/* Bottom Section */}
           <div className="border-t border-[#BEEBF0] p-4 flex items-center justify-between gap-3 bg-[#FFF7F0]">
             <a
-              href="mailto:chris@christopherryanrealty.com"
+              href="mailto:ShilohEitaniRealtor@gmail.com"
               className="flex items-center gap-2 text-gray-500 hover:text-[#208288] transition-colors"
             >
               <Mail size={15} />
               <span className="text-sm font-medium">
-                chris@christopherryanrealty.com
+                ShilohEitaniRealtor@gmail.com
               </span>
             </a>
 
@@ -364,7 +364,7 @@ export default function FullscreenMenu({ isOpen, onClose }) {
               <div className="relative h-40 shrink-0">
                 <Image
                   src="/banner/banner2.jpg"
-                  alt="Christopher Ryan"
+                  alt="Shiloh Eitani"
                   fill
                   className="object-cover"
                   sizes="320px"
@@ -379,7 +379,7 @@ export default function FullscreenMenu({ isOpen, onClose }) {
                       <span className="text-white text-[10px] font-bold">S</span>
                     </div>
                     <span className="text-white font-semibold text-xs">
-                      Christopher Ryan
+                      Shiloh Eitani
                     </span>
                   </div>
                 </div>
@@ -463,13 +463,13 @@ export default function FullscreenMenu({ isOpen, onClose }) {
               <div className="border-t border-[#BEEBF0] px-4 py-4 shrink-0 bg-[#BEEBF0]/30">
                 {/* Email */}
                 <a
-                  href="mailto:Christopher Ryan@Christopher RyanConsultant.ca"
+                  href="mailto:Shiloh Eitani@Shiloh EitaniConsultant.ca"
                   onClick={(e) => e.stopPropagation()}
                   className="flex items-center justify-center gap-1.5 text-gray-500 hover:text-[#208288] transition-colors mb-3"
                 >
                   <Mail size={12} />
                   <span className="text-[11px] font-medium">
-                    chris@christopherryanrealty.com
+                    ShilohEitaniRealtor@gmail.com
                   </span>
                 </a>
 

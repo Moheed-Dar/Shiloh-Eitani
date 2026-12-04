@@ -1,670 +1,642 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
-import axios from "axios";
-import {
-  ArrowRight,
-  Star,
-  MapPin,
-  Crown,
-  Building2,
-  Heart,
-  ArrowUpRight,
-} from "lucide-react";
-
-// ============================================
-// 3-COLOR SCHEME ONLY (No white)
-// ============================================
-const TEAL = "#019586";
-const GREEN = "#00B777";
-const MINT = "#B1F1E9";
-const DARK = "#072A26";
-
-// ============================================
-// SAFE IMAGE HELPER
-// ============================================
-const getSafeImg = (img) => {
-  if (!img) return null;
-  if (typeof img === "string" && img.trim() !== "") return img.trim();
-  if (typeof img === "object" && img?.url) return img.url.trim();
-  return null;
-};
-
-const PLACEHOLDER =
-  "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80";
-
-// ============================================
-// STATUS DOT COLOR
-// ============================================
-const getStatusDotColor = (status) => {
-  const s = (status || "").toLowerCase().trim();
-  switch (s) {
-    case "available":
-      return "bg-emerald-400";
-    case "sold":
-      return "bg-red-400";
-    case "rented":
-      return "bg-amber-400";
-    case "pending":
-      return "bg-yellow-400";
-    case "new":
-      return GREEN;
-    default:
-      return TEAL;
-  }
-};
-
-const getStatusText = (status) => {
-  const s = (status || "").toLowerCase().trim();
-  switch (s) {
-    case "available":
-      return "Available";
-    case "sold":
-      return "Sold";
-    case "rented":
-      return "Rented";
-    case "new":
-      return "New";
-    default:
-      return status || "Available";
-  }
-};
+import { gsap } from "gsap";
+import { motion } from "framer-motion";
+import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import Link from "next/link";
 
 export default function HeroSection() {
-  /* ============================================================
-     SLIDER IMAGES (5 hero images)
-  ============================================================ */
+  const containerRef = useRef(null);
+  const titleRef = useRef(null);
+  const titleContainerRef = useRef(null);
+  const cursorGlowRef = useRef(null);
+  const rotatingBadgeRef = useRef(null);
+  const arrowRef = useRef(null);
+  const bottomOverlayRef = useRef(null);
+  const ringTextRef = useRef(null);
+  const ringPulseRef = useRef(null);
+
+  // ===== Per-letter cursor pump refs =====
+  const letterRefs = useRef([]);
+
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isHoveringTitle, setIsHoveringTitle] = useState(false);
+  const [isRingHovered, setIsRingHovered] = useState(false);
+
+  const brandBlue = "#97b4f8";
+
+  // Split title into individual letters for zoom pump animation
+  const titleText = "Shiloh Eitani";
+  const letters = titleText.split("");
+
+  // Public folder images (banner/ban1.jpg.jpg, banner/banner2.jpg, banner/banner3.jpg)
   const heroImages = [
-    "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?q=80&w=2070&auto=format&fit=crop",
-    "https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=2070&auto=format&fit=crop",
+    {
+      url: "/banner/ban1.jpg",
+      title: "Modern Villa",
+      location: "Beverly Hills, CA"
+    },
+    {
+      url: "/banner/ban2.jpg",
+      title: "Luxury Estate",
+      location: "Malibu, CA"
+    },
+    {
+      url: "/banner/ban3.jpg",
+      title: "Ocean View",
+      location: "Miami Beach, FL"
+    },
+    {
+      url: "/banner/ban4.jpg",
+      title: "Ocean View",
+      location: "Miami Beach, FL"
+    },
+    {
+      url: "/banner/ban5.jpg",
+      title: "Ocean View",
+      location: "Miami Beach, FL"
+    }
   ];
 
-  /* ============================================================
-     REAL PROPERTIES (fetched from API)
-  ============================================================ */
-  const [properties, setProperties] = useState([]);
-  const [propertiesLoading, setPropertiesLoading] = useState(true);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [likedIds, setLikedIds] = useState(new Set());
-  const totalImages = heroImages.length;
+  const clientImages = [
+    "/client/client1.jpg",
+    "/client/client2.jpg",
+    "/client/client3.jpg",
+  ];
 
-  // Fetch top 2 featured/latest properties
-  useEffect(() => {
-    const fetchProperties = async () => {
-      try {
-        setPropertiesLoading(true);
-        const res = await axios.get(
-          "/api/properties/get-all?page=1&limit=2&sortBy=isFeatured&sortOrder=desc"
-        );
-        const data = res.data?.data || [];
-        setProperties(data.slice(0, 2));
-      } catch {
-        setProperties([]);
-      } finally {
-        setPropertiesLoading(false);
-      }
-    };
-    fetchProperties();
-  }, []);
-
-  // Auto slider
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % totalImages);
-    }, 3500);
+      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
+    }, 5000);
     return () => clearInterval(interval);
-  }, [totalImages]);
+  }, [heroImages.length]);
 
-  const toggleLike = (id, e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setLikedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  const goToImage = useCallback((index) => {
+    if (index === currentImageIndex || isTransitioning) return;
+    setIsTransitioning(true);
+    setCurrentImageIndex(index);
+    setTimeout(() => setIsTransitioning(false), 1000);
+  }, [currentImageIndex, isTransitioning]);
+
+  const nextImage = useCallback(() => {
+    goToImage((currentImageIndex + 1) % heroImages.length);
+  }, [currentImageIndex, goToImage, heroImages.length]);
+
+  const prevImage = useCallback(() => {
+    goToImage((currentImageIndex - 1 + heroImages.length) % heroImages.length);
+  }, [currentImageIndex, goToImage, heroImages.length]);
+
+  // ============================================================
+  //  PER-LETTER CURSOR PUMP
+  //  Only the letter directly under the cursor pumps (one-shot
+  //  keyframe pop). Other letters stay exactly where they are.
+  //  As the cursor moves forward, the next letter pops -> keyframe trail.
+  // ============================================================
+  const pumpLetter = useCallback((index) => {
+    const el = letterRefs.current[index];
+    if (!el) return;
+    // Kill any running scale tween on this letter so re-entry restarts cleanly
+    gsap.killTweensOf(el, "scale");
+    gsap
+      .timeline()
+      .to(el, { scale: 1.45, duration: 0.18, ease: "back.out(2.2)" })
+      .to(el, { scale: 1, duration: 0.3, ease: "power2.inOut" });
+  }, []);
+
+  const settleAllLetters = useCallback(() => {
+    const validLetters = letterRefs.current.filter(Boolean);
+    if (!validLetters.length) return;
+    gsap.killTweensOf(validLetters, "scale");
+    gsap.to(validLetters, {
+      scale: 1,
+      duration: 0.3,
+      ease: "power2.out",
     });
-  };
+  }, []);
 
-  /* ============================================================
-     PROPERTY CARD (Hero Version — Clean & Simple Layout)
-  ============================================================ */
-  const HeroPropertyCard = ({ property, index }) => {
-    const img =
-      getSafeImg(property.thumbnail) ||
-      getSafeImg(property.images?.[0]) ||
-      PLACEHOLDER;
-    const isLiked = likedIds.has(property._id);
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.set(rotatingBadgeRef.current, {
+        opacity: 0,
+        scale: 0.5,
+      });
 
-    return (
-      <Link
-        href={`/properties/${property._id}`}
-        className="group relative flex h-full flex-1 flex-col overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1"
-        style={{
-          backgroundColor: "#FFFFFF",
-          boxShadow: `0 20px 50px -15px ${TEAL}30`,
-          border: `1px solid ${TEAL}20`,
-        }}
-      >
-        {/* Image Area (65% height to fill the space nicely) */}
-        <div className="relative h-[65%] w-full overflow-hidden">
-          <Image
-            src={img}
-            alt={property.title || "Property"}
-            fill
-            loading={index === 0 ? "eager" : "lazy"}
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
-            sizes="260px"
-          />
+      gsap.set(bottomOverlayRef.current, {
+        opacity: 0,
+        y: 20,
+      });
 
-          {/* Like button */}
-          <button
-            onClick={(e) => toggleLike(property._id, e)}
-            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-all hover:scale-110"
-            style={{
-              backgroundColor: "#FFFFFFAA",
-              border: `1px solid ${TEAL}30`,
-            }}
-          >
-            <Heart
-              size={14}
-              className={isLiked ? "fill-red-400 text-red-400" : ""}
-              style={!isLiked ? { color: TEAL } : undefined}
-            />
-          </button>
+      const tl = gsap.timeline({ delay: 0.5 });
 
-          {/* Arrow up right on hover */}
-          <div
-            className="absolute right-3 bottom-3 flex h-9 w-9 items-center justify-center rounded-xl opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-2"
-            style={{
-              backgroundColor: TEAL,
-              color: "#FFFFFF",
-              boxShadow: `0 4px 12px ${GREEN}40`,
-            }}
-          >
-            <ArrowUpRight size={16} strokeWidth={2.5} />
-          </div>
-        </div>
+      // (title entrance is handled by Framer Motion per-letter below)
+      tl.to(rotatingBadgeRef.current, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.8,
+        ease: "back.out(1.7)",
+      }, "-=0.6")
+        .to(bottomOverlayRef.current, {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          ease: "power3.out",
+        }, "-=0.2");
 
-        {/* Text Content Area */}
-        <div className="flex flex-1 flex-col justify-center px-4 py-4">
-          <span
-            className="truncate text-sm font-extrabold"
-            style={{ color: DARK }}
-          >
-            {property.title || "Untitled Property"}
-          </span>
+      gsap.to(ringTextRef.current, {
+        rotation: 360,
+        duration: 20,
+        repeat: -1,
+        ease: "none",
+      });
 
-          <span
-            className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium"
-            style={{ color: TEAL }}
-          >
-            <MapPin size={11} className="shrink-0" style={{ color: GREEN }} />
-            <span className="truncate">
-              {property.location || property.city || "Location"}
-            </span>
-          </span>
+      gsap.to(arrowRef.current, {
+        y: -5,
+        duration: 2,
+        repeat: -1,
+        yoyo: true,
+        ease: "power1.inOut",
+      });
 
-          {/* Status pill */}
-          <div className="mt-2.5 flex items-center gap-1.5">
-            <span
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider"
-              style={{
-                backgroundColor: `${TEAL}15`,
-                color: TEAL,
-                border: `1px solid ${TEAL}25`,
-              }}
-            >
-              <span
-                className={`inline-block h-1.5 w-1.5 rounded-full ${getStatusDotColor(property.status)}`}
-              />
-              {getStatusText(property.status)}
-            </span>
-            {/* {property.propertyCode && (
-              <span
-                className="rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold"
-                style={{
-                  color: GREEN,
-                  backgroundColor: `${GREEN}15`,
-                }}
-              >
-                {property.propertyCode}
-              </span>
-            )} */}
-          </div>
-        </div>
-      </Link>
-    );
-  };
+      gsap.to(ringPulseRef.current, {
+        scale: 1.15,
+        opacity: 0,
+        duration: 2,
+        repeat: -1,
+        ease: "power1.out",
+      });
+    }, containerRef);
 
-  /* ============================================================
-     LOADING SKELETON CARD
-  ============================================================ */
-  const CardSkeleton = () => (
-    <div
-      className="flex h-full flex-1 flex-col overflow-hidden rounded-2xl animate-pulse"
-      style={{ backgroundColor: "#FFFFFF" }}
-    >
-      <div
-        className="h-[65%] w-full"
-        style={{ backgroundColor: `${TEAL}10` }}
-      />
-      <div className="flex flex-1 flex-col justify-center gap-2 px-4 py-4">
-        <div
-          className="h-4 rounded w-3/4"
-          style={{ backgroundColor: `${TEAL}15` }}
-        />
-        <div
-          className="h-3 rounded w-1/2"
-          style={{ backgroundColor: `${TEAL}15` }}
-        />
-      </div>
-    </div>
-  );
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    if (!rotatingBadgeRef.current) return;
+
+    if (isRingHovered) {
+      gsap.to(rotatingBadgeRef.current, {
+        scale: 1.1,
+        duration: 0.4,
+        ease: "back.out(1.7)",
+      });
+      gsap.to(ringTextRef.current, {
+        rotation: "+=180",
+        duration: 1,
+        ease: "power2.out",
+      });
+    } else {
+      gsap.to(rotatingBadgeRef.current, {
+        scale: 1,
+        duration: 0.4,
+        ease: "power2.out",
+      });
+    }
+  }, [isRingHovered]);
+
+  // Soft Blue Cursor Glow + settle-on-leave (per-letter pump handled on each span)
+  useEffect(() => {
+    const titleContainer = titleContainerRef.current;
+    const cursorGlow = cursorGlowRef.current;
+    if (!titleContainer || !cursorGlow) return;
+
+    const handleMouseMove = (e) => {
+      const rect = titleContainer.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      gsap.to(cursorGlow, {
+        x: x - 60,
+        y: y - 60,
+        duration: 0.15,
+        ease: "power1.out",
+      });
+    };
+
+    const handleMouseEnter = () => {
+      setIsHoveringTitle(true);
+      gsap.to(cursorGlow, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.3,
+        ease: "power2.out",
+      });
+    };
+
+    const handleMouseLeave = () => {
+      setIsHoveringTitle(false);
+      gsap.to(cursorGlow, {
+        opacity: 0,
+        scale: 0.3,
+        duration: 0.4,
+        ease: "power2.out",
+      });
+      // Settle every letter back to normal when cursor leaves the title
+      settleAllLetters();
+    };
+
+    titleContainer.addEventListener("mousemove", handleMouseMove);
+    titleContainer.addEventListener("mouseenter", handleMouseEnter);
+    titleContainer.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      titleContainer.removeEventListener("mousemove", handleMouseMove);
+      titleContainer.removeEventListener("mouseenter", handleMouseEnter);
+      titleContainer.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, [settleAllLetters]);
+
+  // Cleanup any running letter tweens on unmount
+  useEffect(() => {
+    return () => {
+      const validLetters = letterRefs.current.filter(Boolean);
+      gsap.killTweensOf(validLetters);
+    };
+  }, []);
 
   return (
     <section
-      className="relative w-full min-h-screen overflow-hidden text-[#072A26]"
-      style={{ backgroundColor: MINT }}
+      ref={containerRef}
+      className="relative w-full h-screen overflow-hidden bg-[#0a1628]"
     >
-      {/* ==== TOP GRADIENT ADDED WITH #019586 ==== */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-150"
-        style={{
-          background: `linear-gradient(to bottom, ${TEAL} 0%, transparent 100%)`,
-          opacity: 0.75,
-        }}
-      />
-
-      <div className="relative flex min-h-screen w-full flex-col lg:flex-row">
-        {/* ============ LEFT : TEXT (VERTICALLY CENTERED) ============ */}
-        <div className="relative z-20 flex w-full flex-1 flex-col justify-center px-6 pt-16 pb-8 sm:px-10 sm:pt-20 sm:pb-10 md:pt-0 md:py-32 lg:w-[44%] lg:flex-none lg:py-25 lg:pl-14 lg:pr-8">
-          {/* Tag pill */}
-          <span
-            className="w-fit rounded-full px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] shadow-md sm:text-[11px]"
-            style={{
-              backgroundColor: TEAL,
-              color: MINT,
-            }}
-          >
-            ( Find Your Place )
-          </span>
-
-          {/* Main Heading */}
-          <h1 className="mt-6 text-[40px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-5xl md:text-6xl xl:text-[58px]">
-            <span style={{ color: DARK }}>Discover Your</span>
-            <br />
-            <span style={{ color: TEAL }}>
-              Dream Home
-            </span>{" "}
-            <span style={{ color: DARK }}>Today</span>
-          </h1>
-
-          {/* Divider (Solid Color) */}
+      <div className="absolute inset-0">
+        {heroImages.map((img, index) => (
           <div
-            className="mt-8 h-0.75 w-24 sm:w-32 md:w-36 rounded-full"
-            style={{ backgroundColor: TEAL }}
-          />
-
-          {/* Paragraph */}
-          <p
-            className="mt-6 sm:mt-8 max-w-[320px] sm:max-w-90 md:max-w-100 text-justify text-[13px] font-medium leading-6 sm:text-sm"
-            style={{ color: `${DARK}CC` }}
+            key={index}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              index === currentImageIndex ? "opacity-100" : "opacity-0"
+            }`}
           >
-            Handpicked properties in prime locations — built for comfort, luxury,
-            and everyday living.
-          </p>
-
-          {/* CTA row */}
-          <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-4 sm:gap-6">
-            <Link
-              href="/properties"
-              className="group flex w-fit items-center gap-3 sm:gap-4 rounded-full py-2.5 pl-6 sm:pl-7 pr-2 sm:pr-2.5 shadow-[0_12px_30px_-10px_rgba(1,149,134,0.6)] transition-all duration-300 hover:-translate-y-0.5"
-              style={{
-                backgroundColor: TEAL,
-                color: "#FFFFFF",
-              }}
-            >
-              <span className="text-xs sm:text-sm font-extrabold">View Properties</span>
-              <span
-                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-1"
-                style={{
-                  backgroundColor: "#FFFFFF",
-                  color: TEAL,
-                }}
-              >
-                <ArrowRight size={14} strokeWidth={2.5} className="sm:hidden" />
-                <ArrowRight size={16} strokeWidth={2.5} className="hidden sm:block" />
-              </span>
-            </Link>
-
-            <Link
-              href="https://calendar.app.google/zf9eeGFTRRb44AKU6"
-              className="border-b-2 pb-1 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] transition-colors"
-              style={{
-                color: TEAL,
-                borderColor: `${TEAL}50`,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = GREEN;
-                e.currentTarget.style.borderColor = GREEN;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = TEAL;
-                e.currentTarget.style.borderColor = `${TEAL}50`;
-              }}
-            >
-              ( Book A Consultation )
-            </Link>
+            <Image
+              src={img.url}
+              alt={img.title}
+              fill
+              className="object-cover"
+              priority={index === 0}
+              loading={index === 0 ? "eager" : "lazy"}
+              quality={90}
+              sizes="100vw"
+            />
           </div>
+        ))}
+        <div className="absolute inset-0 bg-black/25" />
+      </div>
 
-          {/* Social proof */}
-          {/* <Link
-            href="/testimonials"
-            className="group mt-8 sm:mt-9 flex w-fit items-center gap-3 sm:gap-4"
+      <button
+        onClick={prevImage}
+        className="hidden md:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 lg:w-11 lg:h-11 items-center justify-center rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 hover:scale-110 transition-all duration-300"
+        aria-label="Previous image"
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <button
+        onClick={nextImage}
+        className="hidden md:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 lg:w-11 lg:h-11 items-center justify-center rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 hover:scale-110 transition-all duration-300"
+        aria-label="Next image"
+      >
+        <ChevronRight size={20} />
+      </button>
+
+      <div className="relative z-10 flex flex-col items-center justify-start h-full px-4 pt-32 sm:pt-36 md:pt-40 lg:pt-44 pb-32">
+        <div className="relative flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 md:gap-8 lg:gap-12 mb-8 md:mb-10">
+          <div
+            ref={titleContainerRef}
+            className="relative"
+            style={{ cursor: "none" }}
           >
-            <div className="flex -space-x-2 sm:-space-x-3">
-              {heroImages.slice(0, 3).map((src, i) => (
-                <div
-                  key={i}
-                  className="relative h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-full shadow-md"
-                  style={{ border: `2px solid #FFFFFF` }}
-                >
-                  <Image
-                    src={src}
-                    alt={`Happy homeowner ${i + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="40px"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col">
-              <span
-                className="flex items-center gap-1 text-xs sm:text-sm font-extrabold"
-                style={{ color: DARK }}
-              >
-                4.9 <Star size={12} className="fill-[#FFC107] text-[#FFC107] sm:hidden" />
-                <Star size={14} className="fill-[#FFC107] text-[#FFC107] hidden sm:block" />
-              </span>
-              <span className="text-[10px] sm:text-xs" style={{ color: `${DARK}A0` }}>
-                12k+ happy homeowners
-              </span>
-            </div>
-            <span
-              className="ml-1 border-b-2 border-transparent pb-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.18em] transition-colors group-hover:border-[#FFC107]"
-              style={{ color: TEAL }}
+            {/* Soft Blue Cursor Glow - Light and Elegant */}
+            <div
+              ref={cursorGlowRef}
+              className="absolute pointer-events-none z-20 opacity-0"
+              style={{
+                width: "120px",
+                height: "120px",
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle, rgba(151, 180, 248, 0.35) 0%, rgba(100, 149, 237, 0.15) 40%, transparent 70%)",
+                filter: "blur(8px)",
+                transform: "scale(0.3)",
+                mixBlendMode: "screen",
+              }}
+            />
+
+            {/* Soft secondary glow */}
+            <div
+              className="absolute pointer-events-none z-10"
+              style={{
+                width: "160px",
+                height: "160px",
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle, rgba(151, 180, 248, 0.08) 0%, transparent 70%)",
+                filter: "blur(12px)",
+                transform: "translate(-20px, -20px)",
+                opacity: isHoveringTitle ? 1 : 0,
+                transition: "opacity 0.3s ease",
+              }}
+            />
+
+            {/* ====== UPDATED TITLE: only the letter under cursor pumps ====== */}
+            <h1
+              ref={titleRef}
+              className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[10rem] font-black text-white tracking-tighter leading-none select-none text-center relative z-10 flex justify-center"
+              style={{
+                textShadow:
+                  "0 8px 40px rgba(0,0,0,0.5), 0 2px 10px rgba(0,0,0,0.3)",
+              }}
             >
-              ( Testimonials )
-            </span>
-          </Link> */}
+              {letters.map((letter, i) => (
+                <motion.span
+                  key={i}
+                  ref={(el) => (letterRefs.current[i] = el)}
+                  onMouseEnter={() => pumpLetter(i)}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    delay: 0.5 + i * 0.08,
+                    duration: 0.8,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  style={{
+                    display: "inline-block",
+                    willChange: "transform",
+                  }}
+                >
+                  {letter}
+                </motion.span>
+              ))}
+            </h1>
+          </div>
         </div>
 
-        {/* ============ RIGHT : PROPERTY GALLERY ============ */}
-        {/* Mobile/Tablet: Visible and stacked below text */}
-        {/* Desktop: Absolute positioned with overlap */}
-        <div className="relative w-full flex-1 md:hidden">
-          {/* Mobile/Tablet Gallery Layout */}
-          <div className="relative w-full h-150 sm:h-170 px-6 pb-10 sm:px-10">
-            {/* Main Slider */}
-            <div className="relative h-[55%] w-full mb-5 sm:mb-6">
-              <div
-                className="group relative h-full w-full overflow-hidden rounded-2xl"
-                style={{
-                  boxShadow: `0 30px 70px -20px ${TEAL}40`,
-                  border: `1px solid #FFFFFF50`,
-                }}
+        {/* ========== ENLARGED ROTATING BADGE WITH ANIMATIONS ========== */}
+        <Link href="/properties" passHref>
+        <div
+          ref={rotatingBadgeRef}
+          onMouseEnter={() => setIsRingHovered(true)}
+          onMouseLeave={() => setIsRingHovered(false)}
+          className="relative w-28 h-28 mt-15 md:mt-0 top-10 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-40 lg:h-40 xl:w-44 xl:h-44 cursor-pointer"
+          style={{ perspective: "1000px" }}
+        >
+          {/* Outer Pulse Ring */}
+          <div
+            ref={ringPulseRef}
+            className="absolute inset-0 rounded-full border-2 border-white/20"
+            style={{
+              boxShadow:
+                "0 0 30px rgba(151, 180, 248, 0.3), inset 0 0 30px rgba(151, 180, 248, 0.1)",
+            }}
+          />
+
+          {/* Second outer ring */}
+          <div
+            className="absolute inset-2 rounded-full border border-white/10"
+            style={{
+              animation: "spin-slow 25s linear infinite",
+            }}
+          />
+
+          {/* Rotating SVG Text Ring */}
+          <div ref={ringTextRef} className="absolute inset-0 w-full h-full">
+            <svg
+              className="w-full h-full"
+              viewBox="0 0 100 100"
+              style={{ transformOrigin: "center" }}
+            >
+              <defs>
+                <path
+                  id="circlePath"
+                  d="M 50, 50 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
+                />
+                <linearGradient
+                  id="textGradient"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop offset="0%" stopColor="#97b4f8" />
+                  <stop offset="50%" stopColor="#ffffff" />
+                  <stop offset="100%" stopColor="#97b4f8" />
+                </linearGradient>
+              </defs>
+              <text
+                fill="url(#textGradient)"
+                className="font-semibold tracking-[0.25em] uppercase"
+                style={{ fontSize: "7.5px" }}
               >
-                {heroImages.map((img, index) => (
+                <textPath href="#circlePath">
+                  New Concepts • Explore • New Concepts • Explore •
+                </textPath>
+              </text>
+            </svg>
+          </div>
+
+          {/* Decorative dots around the ring */}
+          <div
+            className="absolute inset-0 w-full h-full animate-spin"
+            style={{ animationDuration: "30s" }}
+          >
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <div
+                key={deg}
+                className="absolute w-1.5 h-1.5 rounded-full"
+                style={{
+                  backgroundColor: brandBlue,
+                  top: "50%",
+                  left: "50%",
+                  transform: `rotate(${deg}deg) translate(0, -${
+                    isRingHovered ? "110px" : "95px"
+                  })`,
+                  opacity: 0.7,
+                  transition: "transform 0.5s ease, opacity 0.3s ease",
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Center Circle with enhanced effects */}
+          <div
+            ref={arrowRef}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <div
+              className="relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-16 lg:h-16 bg-white rounded-full flex items-center justify-center shadow-2xl transition-all duration-500"
+              style={{
+                boxShadow: isRingHovered
+                  ? "0 0 40px rgba(151, 180, 248, 0.6), 0 0 80px rgba(151, 180, 248, 0.3)"
+                  : "0 10px 40px rgba(0,0,0,0.3)",
+              }}
+            >
+              {/* Inner glow ring */}
+              <div
+                className="absolute inset-0 rounded-full border-2 transition-all duration-500"
+                style={{
+                  borderColor: isRingHovered ? brandBlue : "transparent",
+                  transform: isRingHovered ? "scale(1.2)" : "scale(1)",
+                  opacity: isRingHovered ? 0.5 : 0,
+                }}
+              />
+
+              <ArrowUpRight
+                size={20}
+                className="text-gray-900 transition-all duration-300"
+                style={{
+                  color: isRingHovered ? brandBlue : "#1a1a1a",
+                  transform: isRingHovered
+                    ? "rotate(45deg) scale(1.2)"
+                    : "rotate(0deg) scale(1)",
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Hover glow effect */}
+          <div
+            className="absolute inset-0 rounded-full transition-all duration-500 pointer-events-none"
+            style={{
+              background: isRingHovered
+                ? "radial-gradient(circle, rgba(151,180,248,0.15) 0%, transparent 70%)"
+                : "transparent",
+            }}
+          />
+        </div>
+        </Link>
+        {/* ========== END ENLARGED BADGE ========== */}
+      </div>
+
+      <div
+        ref={bottomOverlayRef}
+        className="absolute bottom-0 left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 pb-6 md:pb-8"
+      >
+        <div className="container mx-auto">
+          <div className="flex flex-col lg:flex-row items-end justify-between gap-6">
+            <div className="flex items-center gap-3 bg-black/30 backdrop-blur-md rounded-2xl px-4 py-3">
+              <div className="flex -space-x-3">
+                {clientImages.map((src, index) => (
                   <div
                     key={index}
-                    className={`absolute inset-0 transition-opacity duration-1200 ease-in-out ${
-                      index === currentImageIndex ? "opacity-100" : "opacity-0"
-                    }`}
+                    className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/50 shadow-lg"
                   >
                     <Image
-                      src={img}
-                      alt={`Property exterior ${index + 1}`}
+                      src={src}
+                      alt={`Client ${index + 1}`}
                       fill
-                      priority={index === 0}
-                      loading={index === 0 ? "eager" : "lazy"}
-                      className="object-cover transition-transform duration-2000 group-hover:scale-105"
-                      sizes="100vw"
+                      className="object-cover"
+                      sizes="40px"
                     />
                   </div>
                 ))}
-
-                {/* Floating badge */}
-                <div
-                  className="absolute right-4 top-4 flex items-center gap-2 rounded-full px-3 py-1.5 shadow-lg backdrop-blur-md sm:right-5 sm:top-5 sm:px-4 sm:py-2"
-                  style={{
-                    backgroundColor: `${MINT}E6`,
-                    color: TEAL,
-                  }}
-                >
-                  <span
-                    className="h-2 w-2 animate-pulse rounded-full"
-                    style={{ backgroundColor: GREEN }}
-                  />
-                </div>
-
-                {/* Building icon */}
-                <div
-                  className="absolute left-4 bottom-4 flex items-center gap-2 rounded-full px-3 py-1.5 backdrop-blur-md sm:left-5 sm:bottom-5 sm:px-4 sm:py-2"
-                  style={{
-                    backgroundColor: `${TEAL}E6`,
-                    color: MINT,
-                  }}
-                >
-                  <Building2 size={14} />
-                  <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-[0.15em]">
-                    Premium Listings
-                  </span>
-                </div>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-white font-bold text-lg">1.2k+</span>
+                <span className="text-gray-300 text-xs">Trusted Clients</span>
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="flex items-center justify-center gap-3 sm:gap-4 mb-5 sm:mb-6">
-              <span className="text-base sm:text-lg font-extrabold" style={{ color: TEAL }}>
-                {String(currentImageIndex + 1).padStart(2, "0")}
+            {/* Scroll Indicator - Centered */}
+            <div className="hidden lg:flex flex-col items-center gap-2 pb-2 opacity-50 absolute left-1/2 -translate-x-1/2 bottom-6 md:bottom-8">
+              <span className="text-[10px] text-white/70 tracking-widest uppercase">
+                Scroll
               </span>
-              <div
-                className="relative h-0.75 w-28 sm:w-40 overflow-hidden rounded-full"
-                style={{ backgroundColor: "#014D41" }}
-              >
-                <div
-                  className="absolute left-0 top-0 h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${((currentImageIndex + 1) / totalImages) * 100}%`,
-                    backgroundColor: "#FFFFFF",
-                  }}
-                />
+              <div className="w-5 h-9 border-2 border-white/40 rounded-full flex justify-center pt-2">
+                <div className="w-0.5 h-2 bg-white rounded-full animate-bounce" />
               </div>
-              <span className="text-base sm:text-lg font-extrabold" style={{ color: TEAL }}>
-                {String(totalImages).padStart(2, "0")}
-              </span>
             </div>
 
-            {/* Property Cards */}
-            <div className="flex h-[calc(45%-60px)] gap-3 sm:gap-4">
-              {propertiesLoading ? (
-                <>
-                  <CardSkeleton />
-                  <CardSkeleton />
-                </>
-              ) : properties.length > 0 ? (
-                properties.map((p, i) => (
-                  <HeroPropertyCard key={p._id} property={p} index={i} />
-                ))
-              ) : (
-                <>
-                  <div
-                    className="flex h-full flex-1 flex-col rounded-2xl"
-                    style={{
-                      backgroundColor: "#FFFFFF",
-                      border: `1px solid ${TEAL}20`,
-                    }}
-                  >
-                    <div className="flex flex-1 flex-col justify-center items-center px-4">
-                      <Building2 size={32} style={{ color: TEAL }} />
-                      <span className="mt-3 text-sm font-extrabold text-center" style={{ color: DARK }}>
-                        No Properties Available
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    className="flex h-full flex-1 flex-col rounded-2xl"
-                    style={{
-                      backgroundColor: "#FFFFFF",
-                      border: `1px solid ${TEAL}20`,
-                    }}
-                  >
-                    <div className="flex flex-1 flex-col justify-center items-center px-4">
-                      <Crown size={32} style={{ color: GREEN }} />
-                      <span className="mt-3 text-sm font-extrabold text-center" style={{ color: DARK }}>
-                        Featured Soon
-                      </span>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop Gallery Layout (md and above) - Original Design */}
-        <div className="relative hidden md:block md:h-160 lg:h-auto lg:flex-1 lg:ml-[-10%]">
-          {/* ---------- MAIN LARGE IMAGE (top + side margins) ---------- */}
-          <div className="absolute left-0 right-4 bottom-16 top-16 md:right-6 md:top-20 lg:bottom-20 lg:top-24">
-            <div
-              className="group relative h-full w-full overflow-hidden rounded-tl-[200px] lg:rounded-tl-[300px] rounded-2xl"
-              style={{
-                boxShadow: `0 30px 70px -20px ${TEAL}40`,
-                border: `1px solid #FFFFFF50`,
-              }}
-            >
+            <div className="hidden md:flex flex-row gap-3">
               {heroImages.map((img, index) => (
-                <div
+                <button
                   key={index}
-                  className={`absolute inset-0 transition-opacity duration-1200 ease-in-out ${
-                    index === currentImageIndex ? "opacity-100" : "opacity-0"
+                  onClick={() => goToImage(index)}
+                  className={`relative w-32 lg:w-40 h-20 cursor-pointer lg:h-24 rounded-xl overflow-hidden group transition-all duration-500 ${
+                    index === currentImageIndex ? "shadow-lg" : "hover:scale-105"
                   }`}
+                  style={{
+                    border:
+                      index === currentImageIndex
+                        ? `2px solid ${brandBlue}`
+                        : "2px solid transparent",
+                    boxShadow:
+                      index === currentImageIndex
+                        ? `0 0 20px ${brandBlue}40`
+                        : "none",
+                  }}
                 >
                   <Image
-                    src={img}
-                    alt={`Property exterior ${index + 1}`}
+                    src={img.url}
+                    alt={img.title}
                     fill
-                    priority={index === 0}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    className="object-cover transition-transform duration-2000 group-hover:scale-105"
-                    sizes="(max-width: 1024px) 100vw, 64vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    sizes="160px"
                   />
-                </div>
+                  <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
+                  <div className="absolute inset-0 p-2 flex flex-col justify-end">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <h3 className="text-white text-[11px] font-bold">
+                        {img.title}
+                      </h3>
+                      <span
+                        className="text-[10px] font-bold"
+                        style={{ color: brandBlue }}
+                      >
+                        {img.price}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-gray-300 text-[10px]">
+                      <MapPin
+                        size={8}
+                        style={{ color: brandBlue }}
+                        className="shrink-0"
+                      />
+                      <span className="truncate">{img.location}</span>
+                    </div>
+                  </div>
+                  {index === currentImageIndex && (
+                    <div
+                      className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full animate-pulse"
+                      style={{ backgroundColor: brandBlue }}
+                    />
+                  )}
+                </button>
               ))}
-
-              {/* Floating badge */}
-              <div
-                className="absolute right-4 top-4 md:right-5 md:top-5 flex items-center gap-2 rounded-full px-3 py-1.5 md:px-4 md:py-2 shadow-lg backdrop-blur-md"
-                style={{
-                  backgroundColor: `${MINT}E6`,
-                  color: TEAL,
-                }}
-              >
-                <span
-                  className="h-2 w-2 animate-pulse rounded-full"
-                  style={{ backgroundColor: GREEN }}
-                />
-              </div>
-
-              {/* Building icon */}
-              <div
-                className="absolute left-4 bottom-4 md:left-5 md:bottom-5 flex items-center gap-2 rounded-full px-3 py-1.5 md:px-4 md:py-2 backdrop-blur-md"
-                style={{
-                  backgroundColor: `${TEAL}E6`,
-                  color: MINT,
-                }}
-              >
-                <Building2 size={14} />
-                <span className="text-[9px] md:text-[10px] font-extrabold uppercase tracking-[0.15em]">
-                  Premium Listings
-                </span>
-              </div>
             </div>
-          </div>
 
-          {/* ---------- 2 REAL PROPERTY CARDS ---------- */}
-          <div className="absolute bottom-20 right-4 top-[52%] z-10 flex w-[80%] gap-3 pl-3 md:bottom-24 md:right-8 md:w-[58%] md:gap-5 md:pl-6">
-            {propertiesLoading ? (
-              <>
-                <CardSkeleton />
-                <CardSkeleton />
-              </>
-            ) : properties.length > 0 ? (
-              properties.map((p, i) => (
-                <HeroPropertyCard key={p._id} property={p} index={i} />
-              ))
-            ) : (
-              <>
-                <div
-                  className="flex h-full flex-1 flex-col rounded-2xl"
+            <div className="flex md:hidden flex-row gap-3 w-full">
+              {heroImages.map((img, index) => (
+                <button
+                  key={index}
+                  onClick={() => goToImage(index)}
+                  className="relative flex-1 h-24 rounded-xl overflow-hidden group transition-all duration-500 hover:scale-105"
                   style={{
-                    backgroundColor: "#FFFFFF",
-                    border: `1px solid ${TEAL}20`,
+                    border:
+                      index === currentImageIndex
+                        ? `2px solid ${brandBlue}`
+                        : "2px solid transparent",
                   }}
                 >
-                  <div className="flex flex-1 flex-col justify-center items-center px-4">
-                    <Building2 size={32} style={{ color: TEAL }} />
-                    <span className="mt-3 text-sm font-extrabold text-center" style={{ color: DARK }}>
-                      No Properties Available
+                  <Image
+                    src={img.url}
+                    alt={img.title}
+                    fill
+                    className="object-cover"
+                    sizes="120px"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
+                  <div className="absolute inset-0 p-2 flex flex-col justify-end">
+                    <h3 className="text-white text-[10px] font-bold">
+                      {img.title}
+                    </h3>
+                    <span
+                      className="text-[9px] font-bold"
+                      style={{ color: brandBlue }}
+                    >
+                      {img.price}
                     </span>
                   </div>
-                </div>
-                <div
-                  className="flex h-full flex-1 flex-col rounded-2xl -mr-10"
-                  style={{
-                    backgroundColor: "#FFFFFF",
-                    border: `1px solid ${TEAL}20`,
-                  }}
-                >
-                  <div className="flex flex-1 flex-col justify-center items-center px-4">
-                    <Crown size={32} style={{ color: GREEN }} />
-                    <span className="mt-3 text-sm font-extrabold text-center" style={{ color: DARK }}>
-                      Featured Soon
-                    </span>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* ---------- BOTTOM BAR : 01 —— 05 (White Color) ---------- */}
-          <div className="absolute inset-x-0 bottom-0 flex h-14 items-center pr-5 md:h-16 md:pr-10">
-            <div className="flex items-center gap-3 md:gap-4 pl-1">
-              <span className="text-base md:text-lg font-extrabold" style={{ color: TEAL }}>
-                {String(currentImageIndex + 1).padStart(2, "0")}
-              </span>
-              <div
-                className="relative h-0.75 w-32 md:w-40 lg:w-56 overflow-hidden rounded-full"
-                style={{ backgroundColor: "#014D41" }}
-              >
-                <div
-                  className="absolute left-0 top-0 h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${((currentImageIndex + 1) / totalImages) * 100}%`,
-                    backgroundColor: "#FFFFFF",
-                  }}
-                />
-              </div>
-              <span className="text-base md:text-lg font-extrabold" style={{ color: TEAL }}>
-                {String(totalImages).padStart(2, "0")}
-              </span>
+                </button>
+              ))}
             </div>
           </div>
         </div>

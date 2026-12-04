@@ -500,7 +500,7 @@
 //         <div className="absolute inset-0 flex items-center justify-center opacity-[0.3]">
 //           <div className="relative w-75 h-75 sm:w-100 sm:h-100">
 //             <Image
-//               src="/images/logo12.png"
+//               src="/images/navlog1.png.png"
 //               alt="Watermark"
 //               fill
 //               className="object-contain"
@@ -676,7 +676,7 @@
 //               <div className="flex items-center gap-2 px-3 py-2 bg-[#D81B60]/15 rounded-lg border border-[#D81B60]/20">
 //                 <Phone size={12} className="text-[#D81B60]/80" />
 //                 <span className="text-xs font-semibold text-[#D81B60]">
-//                   (571) 210-1933
+//                   +15615705757
 //                 </span>
 //               </div>
 //             </div>
@@ -941,10 +941,10 @@ export default function ContactPage() {
         <div className="absolute inset-0 flex items-center justify-center opacity-[0.06]">
           <div className="relative w-75 h-75 sm:w-100 sm:h-100">
             <Image
-              src="/images/logo12.png"
+              src="/images/navbarlogo2.png"
               alt="Watermark"
               fill
-              className="object-contain"
+              className="object-contain invert "
               unoptimized
             />
           </div>
@@ -1125,7 +1125,7 @@ export default function ContactPage() {
               </div>
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ backgroundColor: `${BRIGHT_CYAN}15`, border: `1px solid ${BRIGHT_CYAN}20` }}>
                 <Phone size={12} style={{ color: `${BRIGHT_CYAN}80` }} />
-                <span className="text-xs font-semibold" style={{ color: BRIGHT_CYAN }}>(571) 210-1933</span>
+                <span className="text-xs font-semibold" style={{ color: BRIGHT_CYAN }}>+15615705757</span>
               </div>
             </div>
           </div>

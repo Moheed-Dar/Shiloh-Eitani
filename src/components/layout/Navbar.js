@@ -32,10 +32,10 @@ export default function Navbar() {
             {/* Desktop Logo (md and up) — ✅ WHITE */}
             <div className="relative w-56 h-20 hidden md:block">
               <Image
-                src="/images/navlogo12.png"
-                alt="Christopher Ryan Properties"
+                src="/images/navbarlogo1.png"
+                alt="Shiloh Eitani Properties"
                 fill
-                className="object-contain brightness-125 contrast-150 drop-shadow-[0_0_15px_rgba(255,255,255,0.6)]"
+                className="object-contain invert brightness-125 contrast-150 drop-shadow-[0_0_15px_rgba(255,255,255,0.6)]"
                 sizes="288px"
                 priority
               />
@@ -44,19 +44,19 @@ export default function Navbar() {
             {/* Mobile Logo (below md) — ✅ WHITE */}
             <div className="relative w-36 h-12 md:hidden">
               <Image
-                src="/images/navlogo12.png"
-                alt="Christopher Ryan Properties"
+                src="/images/navbarlogo2.png"
+                alt="Shiloh Eitani Properties"
                 fill
-                className="object-contain brightness-125 contrast-150 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]"
+                className="object-contain brightness-125 invert contrast-150 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]"
                 sizes="160px"
                 priority
               />
             </div>
 
-            {/* Address Line (Single Line) */}
-            <span className="text-[#FFF7F0]/90 text-[10px] md:text-xs font-medium tracking-wide whitespace-nowrap leading-tight">
+          
+            {/* <span className="text-[#FFF7F0]/90 text-[10px] md:text-xs font-medium tracking-wide whitespace-nowrap leading-tight">
               11307 Stuart Mill Rd. Oakton, VA 22124
-            </span>
+            </span> */}
           </Link>
 
           {/* Right Side: Phone + Let's Talk + Menu */}
@@ -77,7 +77,7 @@ export default function Navbar() {
 
             {/* Let's Talk Button */}
             <Link
-              href="https://calendar.app.google/zf9eeGFTRRb44AKU6"
+              href="contact"
               className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg border border-[#FFF7F0]/10 bg-[#FFF7F0]/10 backdrop-blur-sm text-[#FFF7F0] hover:bg-[#20B2B8]/20 hover:border-[#20B2B8]/40 transition-all duration-300"
             >
               <MessageCircle size={18} className="text-[#edf3f3]" />
