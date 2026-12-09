@@ -74,7 +74,7 @@ const socials = [
 ];
 
 const contacts = [
-  { icon: Phone, label: "Call", value: "+1 (561) 570-5757", href: "tel:+15615705757" },
+  { icon: Phone, label: "Call", value: "(561) 570-5757", href: "tel:+15615705757" },
   { icon: Mail, label: "Email", value: "ShilohEitaniRealtor@gmail.com", href: "mailto:ShilohEitaniRealtor@gmail.com" },
   { icon: MapPin, label: "Area", value: "Palm Beach County, South Florida" },
 ];
@@ -164,21 +164,34 @@ export default function Footer() {
         </div>
 
         {/* ===== CONTACT STRIP ===== */}
-        <div className="mt-10 grid divide-y divide-white/10 border-y border-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
-          {contacts.map(({ icon: Icon, label, value, href }) => {
-            const Tag = href ? "a" : "div";
-            return (
-              <Tag key={label} href={href} className="flex min-w-0 items-center gap-4 py-6 transition-colors hover:bg-white/5 md:px-6">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: TEAL }}>
-                  <Icon size={20} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-widest text-white/50">{label}</span>
-                  <span className="block text-sm font-semibold wrap-anywhere">{value}</span>
-                </span>
-              </Tag>
-            );
-          })}
+        <div className="mt-10">
+          {/* Brokerage affiliation — Realsperity, contact info ke saath */}
+          <div className="mb-4 flex items-center gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Brokerage</span>
+            <span
+              className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-extrabold"
+              style={{ borderColor: `${TEAL}40`, backgroundColor: `${TEAL}15`, color: MINT }}
+            >
+              Realsperity
+            </span>
+          </div>
+
+          <div className="grid divide-y divide-white/10 border-y border-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {contacts.map(({ icon: Icon, label, value, href }) => {
+              const Tag = href ? "a" : "div";
+              return (
+                <Tag key={label} href={href} className="flex min-w-0 items-center gap-4 py-6 transition-colors hover:bg-white/5 md:px-6">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: TEAL }}>
+                    <Icon size={20} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase tracking-widest text-white/50">{label}</span>
+                    <span className="block text-sm font-semibold wrap-anywhere">{value}</span>
+                  </span>
+                </Tag>
+              );
+            })}
+          </div>
         </div>
 
         {/* ===== MAIN GRID ===== */}

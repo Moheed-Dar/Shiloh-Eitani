@@ -14,13 +14,22 @@ export const NAV_LINKS = {
 };
 
 export const CONTACT_INFO = {
-   phone: "+15615705757",
+  phone: "(561) 570-5757",
   phoneHref: "tel:+15615705757",
-  email: "Shiloh Eitani@Shiloh EitaniConsultant.ca",
-  emailHref: "Shiloh Eitani@Shiloh EitaniConsultant.ca",
+  email: "ShilohEitaniRealtor@gmail.com",
+  emailHref: "mailto:ShilohEitaniRealtor@gmail.com",
 };
 
+// ✅ "Solid Rock" removed — ab actual brand name
 export const BRAND = {
-  name: "Solid Rock",
+  name: "Shiloh Eitani",
   nameLight: "Properties",
+};
+
+// ✅ Brokerage affiliation (navbar + contact page + footer use karenge)
+export const BROKERAGE = {
+  name: "Realsperity Inc.",
+  location: "Coral Springs, FL",
+  license: "1050324",
+  role: "Sales Associate",
 };

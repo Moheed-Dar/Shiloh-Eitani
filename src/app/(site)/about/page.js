@@ -42,10 +42,6 @@ const LineIcon = ({ d }) => (
 // ============================================
 // DATA
 // ============================================
-// span logic:
-//  - Mobile (grid-cols-2): sab col-span-1 → clean 2x2 grid
-//  - Desktop (md:grid-cols-4): img1 bada 2x2 tile, img2 wide 2x1, img3/img4 chote 1x1
-//    → 4 columns × 2 rows poori tarah bharti hain, koi khali cell nahi
 const images = [
   { src: "/images/about4up.jpg", alt: "Palm Beach County Real Estate 1", span: "col-span-1 md:col-span-2 md:row-span-2" },
   { src: "/images/about66up.jpg", alt: "Palm Beach County Real Estate 2", span: "col-span-1 md:col-span-2" },
@@ -144,7 +140,7 @@ export default function About() {
           {/* ===== HEADER ===== */}
           <motion.header {...reveal()} className="mb-10 grid gap-6 sm:mb-14 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-3">
-              <Eyebrow>Who I Am</Eyebrow>
+              <Eyebrow>Who We Are</Eyebrow>
             </div>
             <h2 className="text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:col-span-9 lg:text-5xl">
               {"Bringing "}
@@ -152,33 +148,6 @@ export default function About() {
               {" to Palm Beach County, backed by 30 years of construction knowledge, an investment mindset, and a focus on every property’s true potential."}
             </h2>
           </motion.header>
-
-          {/* ===== BENTO GALLERY ===== */}
-          {/* auto-rows ko explicit arbitrary heights di hain taake `fill` wali
-              images ko height mile (purani auto-rows-37.5/50/60 classes invalid
-              thiyan aur tiles collapse ho jaate the). */}
-          <div className="grid auto-rows-40 grid-cols-2 gap-3 sm:auto-rows-48 sm:gap-4 md:grid-cols-4 lg:auto-rows-56">
-            {images.map((img, i) => (
-              <motion.div
-                key={img.src}
-                {...reveal(i * 0.1)}
-                className={`group relative overflow-hidden rounded-3xl ${img.span}`}
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  loading={i === 0 ? "eager" : "lazy"}
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div
-                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                  style={{ background: `linear-gradient(to top, ${DARK}99, transparent 60%)` }}
-                />
-              </motion.div>
-            ))}
-          </div>
 
           {/* ===== PORTRAIT + BIO ===== */}
           <div className="mt-20 grid gap-12 lg:mt-28 lg:grid-cols-12 lg:gap-16">
@@ -220,29 +189,29 @@ export default function About() {
             {/* Bio */}
             <div className="lg:col-span-7">
               <motion.div {...reveal()}>
-                <Eyebrow>About Me</Eyebrow>
+                <Eyebrow>About Us</Eyebrow>
                 <h3 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                  {"Hi, I’m "}
+                  {"Hi, We're "}
                   <span style={{ color: TEAL }}>Shiloh Eitani</span>
                 </h3>
                 <p className="mt-6 text-lg font-medium leading-relaxed sm:text-xl">
                   With over 30 years of experience in the construction industry and a Florida real estate
-                  license since 2020, I bring a unique perspective to buying, selling, and investing in
+                  license since 2020, we bring a unique perspective to buying, selling, and investing in
                   residential real estate.
                 </p>
               </motion.div>
 
               <motion.div {...reveal()} className="mt-6 space-y-5 text-base leading-relaxed opacity-80">
                 <p>
-                  My professional journey began with hands-on carpentry and progressed through project
+                  Our professional journey began with hands-on carpentry and progressed through project
                   management, business ownership, and ultimately serving as Chief Operating Officer of a
-                  general contracting company. Throughout my career, I have worked on a wide range of
+                  general contracting company. Throughout our career, we have worked on a wide range of
                   residential projects, including high-end, white-glove renovations involving properties
                   valued at up to $20 million.
                 </p>
                 <p>
-                  After spending much of my professional career in New York, I relocated to South Florida
-                  in 2017. Today, I focus on residential real estate throughout Palm Beach County, with a
+                  After spending much of our professional career in New York, we relocated to South Florida
+                  in 2017. Today, our focus is on residential real estate throughout Palm Beach County, with a
                   particular appreciation for modern homes, upscale properties, and investment
                   opportunities.
                 </p>
@@ -257,9 +226,9 @@ export default function About() {
               </motion.blockquote>
 
               <motion.p {...reveal()} className="leading-relaxed opacity-80">
-                What sets me apart is my ability to look beyond a property&apos;s current appearance. My
-                construction background allows me to recognize hidden potential, evaluate renovation
-                requirements, identify potential expenses, and help clients make informed financial
+                What sets us apart is our ability to look beyond a property&apos;s current appearance. Our
+                construction background allows us to recognize hidden potential, evaluate renovation
+                requirements, identify potential expenses, and help our clients make informed financial
                 decisions.
               </motion.p>
 
@@ -286,16 +255,16 @@ export default function About() {
 
               <motion.div {...reveal()} className="mt-8 space-y-5 leading-relaxed opacity-80">
                 <p>
-                  I approach every transaction with an investment mindset, whether my clients are
+                  We approach every transaction with an investment mindset, whether our clients are
                   purchasing their primary residence, selling their home, or building a long-term real
-                  estate portfolio. My negotiation philosophy centers on recognizing the unique strengths
+                  estate portfolio. Our negotiation philosophy centers on recognizing the unique strengths
                   of every property and leveraging those strengths to achieve the best possible outcome.
                 </p>
                 <p>
                   Honesty, transparency, attention to detail, and direct communication are the
-                  foundations of my business. I believe the true value of real estate representation is
+                  foundations of our business. We believe the true value of real estate representation is
                   measured not simply by completing a transaction, but by the quality of the decisions
-                  made and the results achieved. My goal is to build lasting relationships with my clients
+                  made and the results achieved. Our goal is to build lasting relationships with our clients
                   and become a trusted real estate resource well beyond the closing table.
                 </p>
               </motion.div>
@@ -315,7 +284,7 @@ export default function About() {
             style={{ backgroundColor: DARK }}
           >
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-2xl font-extrabold sm:text-3xl">Connect With Me</p>
+              <p className="text-2xl font-extrabold sm:text-3xl">Connect With Us</p>
               <div className="flex gap-3">
                 {socialLinks.map(({ label, href, icon: Icon }) => (
                   <motion.a

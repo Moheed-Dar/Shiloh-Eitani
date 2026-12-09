@@ -136,7 +136,7 @@ const testimonials = [
   {
     id: 23,
     name: "Suzanne",
-    text: `Shiloh Eitani helped me buy a home in Northern Virginia's Copeland Park neighbourhood in January 2021. There are very few properties on the Northern Virginia market and you have to move fast. Shiloh Eitani gave me all the information I needed in a very short period of time and explained clearly how to proceed to make an offer. I could count on her at every step, before and after my offer was accepted. She always answered quickly all my questions. She is supportive, knowledgeable and professional. But there is more: she is also a great person. I highly recommend her services to friends and family.`,
+    text: `Shiloh Eitani helped me buy a home in Northern Virginia's Copeland Park neighborhood in January 2021. There are very few properties on the Northern Virginia market and you have to move fast. Shiloh Eitani gave me all the information I needed in a very short period of time and explained clearly how to proceed to make an offer. I could count on her at every step, before and after my offer was accepted. She always answered quickly all my questions. She is supportive, knowledgeable and professional. But there is more: she is also a great person. I highly recommend her services to friends and family.`,
   },
   {
     id: 24,

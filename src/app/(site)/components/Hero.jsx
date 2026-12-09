@@ -35,36 +35,20 @@ export default function HeroSection() {
   // Public folder images (banner/ban1.jpg.jpg, banner/banner2.jpg, banner/banner3.jpg)
   const heroImages = [
     {
-      url: "/banner/ban1.jpg",
-      title: "Modern Villa",
-      location: "Beverly Hills, CA"
-    },
-    {
-      url: "/banner/ban2.jpg",
-      title: "Luxury Estate",
-      location: "Malibu, CA"
-    },
-    {
       url: "/banner/ban3.jpg",
       title: "Ocean View",
-      location: "Miami Beach, FL"
+      location: "Palm Beach, FL"
     },
     {
       url: "/banner/ban4.jpg",
       title: "Ocean View",
-      location: "Miami Beach, FL"
+      location: "Palm Beach, FL"
     },
     {
       url: "/banner/ban5.jpg",
       title: "Ocean View",
-      location: "Miami Beach, FL"
+      location: "Palm Beach, FL"
     }
-  ];
-
-  const clientImages = [
-    "/client/client1.jpg",
-    "/client/client2.jpg",
-    "/client/client3.jpg",
   ];
 
   useEffect(() => {
@@ -98,13 +82,14 @@ export default function HeroSection() {
   const pumpLetter = useCallback((index) => {
     const el = letterRefs.current[index];
     if (!el) return;
-    // Kill any running scale tween on this letter so re-entry restarts cleanly
+    // Skip pumping on the space character (it has no visual glyph)
+    if (letters[index] === " ") return;
     gsap.killTweensOf(el, "scale");
     gsap
       .timeline()
       .to(el, { scale: 1.45, duration: 0.18, ease: "back.out(2.2)" })
       .to(el, { scale: 1, duration: 0.3, ease: "power2.inOut" });
-  }, []);
+  }, [letters]);
 
   const settleAllLetters = useCallback(() => {
     const validLetters = letterRefs.current.filter(Boolean);
@@ -131,7 +116,6 @@ export default function HeroSection() {
 
       const tl = gsap.timeline({ delay: 0.5 });
 
-      // (title entrance is handled by Framer Motion per-letter below)
       tl.to(rotatingBadgeRef.current, {
         opacity: 1,
         scale: 1,
@@ -232,7 +216,6 @@ export default function HeroSection() {
         duration: 0.4,
         ease: "power2.out",
       });
-      // Settle every letter back to normal when cursor leaves the title
       settleAllLetters();
     };
 
@@ -337,7 +320,7 @@ export default function HeroSection() {
               }}
             />
 
-            {/* ====== UPDATED TITLE: only the letter under cursor pumps ====== */}
+            {/* ====== UPDATED TITLE: proper space between Shiloh & Eitani ====== */}
             <h1
               ref={titleRef}
               className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[10rem] font-black text-white tracking-tighter leading-none select-none text-center relative z-10 flex justify-center"
@@ -346,26 +329,35 @@ export default function HeroSection() {
                   "0 8px 40px rgba(0,0,0,0.5), 0 2px 10px rgba(0,0,0,0.3)",
               }}
             >
-              {letters.map((letter, i) => (
-                <motion.span
-                  key={i}
-                  ref={(el) => (letterRefs.current[i] = el)}
-                  onMouseEnter={() => pumpLetter(i)}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    delay: 0.5 + i * 0.08,
-                    duration: 0.8,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  style={{
-                    display: "inline-block",
-                    willChange: "transform",
-                  }}
-                >
-                  {letter}
-                </motion.span>
-              ))}
+              {letters.map((letter, i) => {
+                const isSpace = letter === " ";
+                return (
+                  <motion.span
+                    key={i}
+                    ref={(el) => (letterRefs.current[i] = el)}
+                    onMouseEnter={() => pumpLetter(i)}
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.5 + i * 0.08,
+                      duration: 0.8,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    style={{
+                      display: "inline-block",
+                      willChange: "transform",
+                      // Give the space a real, visible gap between the two words
+                      ...(isSpace && {
+                        width: "0.35em",
+                        minWidth: "0.35em",
+                      }),
+                    }}
+                  >
+                    {/* non-breaking space so it never collapses */}
+                    {isSpace ? "\u00A0" : letter}
+                  </motion.span>
+                );
+              })}
             </h1>
           </div>
         </div>
@@ -511,30 +503,7 @@ export default function HeroSection() {
         className="absolute bottom-0 left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 pb-6 md:pb-8"
       >
         <div className="container mx-auto">
-          <div className="flex flex-col lg:flex-row items-end justify-between gap-6">
-            <div className="flex items-center gap-3 bg-black/30 backdrop-blur-md rounded-2xl px-4 py-3">
-              <div className="flex -space-x-3">
-                {clientImages.map((src, index) => (
-                  <div
-                    key={index}
-                    className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/50 shadow-lg"
-                  >
-                    <Image
-                      src={src}
-                      alt={`Client ${index + 1}`}
-                      fill
-                      className="object-cover"
-                      sizes="40px"
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-white font-bold text-lg">1.2k+</span>
-                <span className="text-gray-300 text-xs">Trusted Clients</span>
-              </div>
-            </div>
-
+          <div className="flex flex-col lg:flex-row items-end justify-center gap-6">
             {/* Scroll Indicator - Centered */}
             <div className="hidden lg:flex flex-col items-center gap-2 pb-2 opacity-50 absolute left-1/2 -translate-x-1/2 bottom-6 md:bottom-8">
               <span className="text-[10px] text-white/70 tracking-widest uppercase">

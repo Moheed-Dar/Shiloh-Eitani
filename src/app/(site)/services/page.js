@@ -862,7 +862,7 @@
 //       "Moving to a home that better fits your lifestyle is about more than buying and selling. We provide personalized guidance to help make your transition as smooth and stress-free as possible.",
 //     features: [
 //       "Customized downsizing plan",
-//       "Neighbourhood & lifestyle guidance",
+//       "neighborhood & lifestyle guidance",
 //       "Trusted local professional referrals",
 //       "Step-by-step support from start to finish",
 //     ],
@@ -1362,7 +1362,7 @@ const services = [
   //     "Moving to a home that better fits your lifestyle is about more than buying and selling. We provide personalized guidance to help make your transition as smooth and stress-free as possible.",
   //   features: [
   //     "Customized downsizing plan",
-  //     "Neighbourhood & lifestyle guidance",
+  //     "neighborhood & lifestyle guidance",
   //     "Trusted local professional referrals",
   //     "Step-by-step support from start to finish",
   //   ],
