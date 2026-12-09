@@ -514,7 +514,7 @@ export default function HeroSection() {
               </div>
             </div>
 
-            <div className="hidden md:flex flex-row gap-3">
+            {/* <div className="hidden md:flex flex-row gap-3">
               {heroImages.map((img, index) => (
                 <button
                   key={index}
@@ -570,7 +570,7 @@ export default function HeroSection() {
                   )}
                 </button>
               ))}
-            </div>
+            </div> */}
 
             <div className="flex md:hidden flex-row gap-3 w-full">
               {heroImages.map((img, index) => (

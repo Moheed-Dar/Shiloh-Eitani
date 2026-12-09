@@ -12,7 +12,7 @@ const MINT = "#B1F1E9";
 const DARK = "#072A26";
 
 // TODO: confirm karein ke ye calendar Shiloh ka hi hai
-const BOOKING_URL = "#";
+const BOOKING_URL = "/contact";
 
 // Shiloh ke brokerage ka asli MLS/IDX disclaimer yahan paste karein
 const MLS_DISCLAIMER = "";
@@ -54,9 +54,8 @@ const links = [
 
 // About ke teen service pillars — footer mein quick links
 const services = [
-  { name: "For Buyers", href: "/services" },
-  { name: "For Sellers", href: "/services" },
-  { name: "For Investors", href: "/services" },
+  { name: "Services", href: "/services" },
+  { name: "Privacy Policy", href: "/privacy-policy" },
 ];
 
 // About ke stats bar se liye gaye credentials
